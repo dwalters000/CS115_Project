@@ -10,4 +10,7 @@ char terrainSymbol(Terrain t);
 //returns the terrain for a console symbol; valid is set to false if the symbol is unknown
 Terrain terrainFromSymbol(char c, bool& valid);
 
+//returns the cost to move from one terrain to a neighboring one, from the course cost table
+int terrainCost(Terrain from, Terrain to);
+
 #endif

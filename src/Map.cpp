@@ -94,18 +94,6 @@ static bool canEnterTerrain(char character, Terrain t) {
     return false;
 }
 
-//returns the cost to move from one terrain to a neighboring terrain, from the course cost table
-static int terrainCost(Terrain from, Terrain to) {
-    static const int costs[5][5] = {
-        {2, 1, 1, 1, 10}, //from HIGH_MOUNTAIN
-        {5, 1, 3, 2, 2},  //from PLAIN
-        {6, 2, 3, 2, 5},  //from FOREST
-        {10, 2, 3, 2, 3}, //from DESERT
-        {10, 3, 3, 3, 1}  //from OCEAN
-    };
-    return costs[static_cast<int>(from)][static_cast<int>(to)];
-}
-
 //fills graph with the moves allowed for the character; vertex = row * cols + col,
 //each edge cost comes from the terrain cost table, and blocked cells get no edges
 void Map::buildGraph(char character, Graph& graph) const {
