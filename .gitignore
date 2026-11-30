@@ -1,0 +1,4 @@
+# Build outputs
+*.o
+*.exe
+*.out
