@@ -5,6 +5,10 @@
 
 //a rectangular grid of terrain tiles
 class Map {
+private:
+    int rows;
+    int cols;
+    std::vector<std::vector<Terrain>> tiles;
 public:
     //creates a map with the given size, with every tile set to PLAIN
     Map(int rows, int cols);
@@ -18,10 +22,8 @@ public:
     void setTile(int row, int col, Terrain t);
     //prints the grid to the console using the terrain symbols, one row per line
     void display() const;
-private:
-    int rows;
-    int cols;
-    std::vector<std::vector<Terrain>> tiles;
+    //loads the map from a text file, one row per line; returns false if the file is missing or malformed
+    bool loadFromFile(const std::string& filename);
 };
 
 #endif
