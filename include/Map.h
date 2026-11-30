@@ -1,0 +1,27 @@
+#ifndef MAP_H
+#define MAP_H
+#include <vector>
+#include "Terrain.h"
+
+//a rectangular grid of terrain tiles
+class Map {
+public:
+    //creates a map with the given size, with every tile set to PLAIN
+    Map(int rows, int cols);
+    //returns the number of rows
+    int getRows() const;
+    //returns the number of columns
+    int getCols() const;
+    //returns the terrain at the given row and column; the caller must pass valid indices
+    Terrain getTile(int row, int col) const;
+    //sets the terrain at the given row and column; the caller must pass valid indices
+    void setTile(int row, int col, Terrain t);
+    //prints the grid to the console using the terrain symbols, one row per line
+    void display() const;
+private:
+    int rows;
+    int cols;
+    std::vector<std::vector<Terrain>> tiles;
+};
+
+#endif
