@@ -52,3 +52,22 @@ std::string handleCommand(Game& game, const std::string& line) {
 
     return "error: unknown command";
 }
+//draws the map with each character's symbol in its cell, one row per line
+std::string renderGame(const Game& game) {
+    const Map& map = game.getMap();
+    std::string out;
+    for (int r = 0; r < map.getRows(); r++) {
+        for (int c = 0; c < map.getCols(); c++) {
+            char s = game.symbolAt(r, c);
+            if (s == 0 && game.isOnRemainingPath(r, c)) {
+                s = '*';
+            }
+            if (s == 0) {
+                s = terrainSymbol(map.getTile(r, c));
+            }
+            out += s;
+        }
+        out += "\n";
+    }
+    return out;
+}

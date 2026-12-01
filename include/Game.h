@@ -53,6 +53,14 @@ public:
     int getPathVertex(int index) const;
     //returns the total cost of the planned path
     int getPathCost() const;
+
+    //returns the map this game is played on
+    const Map& getMap() const;
+    //returns the symbol of the character standing at the cell, or 0 if no character is there
+    char symbolAt(int row, int col) const;
+
+    //returns true if the cell is still ahead on the planned path (not yet visited)
+    bool isOnRemainingPath(int row, int col) const;
 };
 
 #endif

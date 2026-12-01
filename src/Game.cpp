@@ -174,3 +174,28 @@ int Game::getPathVertex(int index) const {
 int Game::getPathCost() const {
     return pathCost;
 }
+//returns the map this game is played on
+const Map& Game::getMap() const {
+    return map;
+}
+
+//returns the symbol of the character standing at the cell, or 0 if no character is there
+char Game::symbolAt(int row, int col) const {
+    for (int i = 0; i < 4; i++) {
+        if (characters[i]->getRow() == row && characters[i]->getCol() == col) {
+            return characters[i]->getSymbol();
+        }
+    }
+    return 0;
+}
+//returns true if the cell is still ahead on the planned path (not yet visited)
+bool Game::isOnRemainingPath(int row, int col) const {
+    int vertex = row * map.getCols() + col;
+    bool found = false;
+    for (int i = pathPos + 1; i < static_cast<int>(path.size()); i++) {
+        if (path[i] == vertex) {
+            found = true;
+        }
+    }
+    return found;
+}
