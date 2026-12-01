@@ -8,7 +8,7 @@ int report(const std::string& label, bool ok) {
     return ok ? 0 : 1;
 }
 
-//checks target rules, path planning, path cost, and movement on a 3x3 map
+//checks target rules, path planning, path cost, movement, and routing around other characters
 //returns 0 if all checks pass, 1 otherwise
 int main() {
     Map m(3, 3);
@@ -44,16 +44,22 @@ int main() {
     bool stepsOk = a.moveStep() && a.moveStep() && a.moveStep() && a.moveStep() && !a.moveStep();
     failures += report("four steps succeed, then the path is finished", stepsOk);
 
-    //game B: monkey (0,0), bird (1,2), fish (2,0), frog (1,0)
+    //game B: monkey (0,0), bird (1,2), fish (2,0), frog (1,0): the bird sits on the only route
     Game b(m);
     int rowsB[4] = {0, 1, 2, 1};
     int colsB[4] = {0, 2, 0, 0};
     b.placeCharacters(rowsB, colsB);
     b.selectCharacterAt(0, 0);
     b.selectTarget(2, 2);
-    b.planPath();
-    bool refusedOk = b.moveStep() && b.moveStep() && !b.moveStep();
-    failures += report("move refused when the next cell holds the bird", refusedOk);
+    failures += report("bird on the only route: no path planned", !b.planPath());
+
+    //game C: monkey (0,0), bird (0,1), fish (2,0), frog (1,0): bird and frog block both exits
+    Game c(m);
+    int rowsC[4] = {0, 0, 2, 1};
+    int colsC[4] = {0, 1, 0, 0};
+    c.placeCharacters(rowsC, colsC);
+    c.selectCharacterAt(0, 0);
+    failures += report("monkey boxed in: no path planned", c.selectTarget(2, 2) && !c.planPath());
 
     return failures == 0 ? 0 : 1;
 }

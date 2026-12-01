@@ -106,8 +106,8 @@ bool Game::selectTarget(int row, int col) {
     return true;
 }
 
-//plans the shortest path from the selected character to the target; returns false if there is
-//no selection, no target, or no path
+//plans the shortest path from the selected character to the target; cells held by other characters
+//are treated as blocked; returns false if there is no selection, no target, or no path
 bool Game::planPath() {
     path.clear();
     pathPos = 0;
@@ -120,6 +120,17 @@ bool Game::planPath() {
     int n = map.getRows() * cols;
     Graph graph(n);
     map.buildGraph(characters[selected]->getSymbol(), graph);
+
+    //other characters block their cells: remove every edge into or out of those cells
+    for (int i = 0; i < 4; i++) {
+        if (i != selected) {
+            int blocked = characters[i]->getRow() * cols + characters[i]->getCol();
+            for (int v = 0; v < n; v++) {
+                graph.addDirectedEdge(v, blocked, 0);
+                graph.addDirectedEdge(blocked, v, 0);
+            }
+        }
+    }
 
     int source = characters[selected]->getRow() * cols + characters[selected]->getCol();
     int destination = targetRow * cols + targetCol;

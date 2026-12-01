@@ -1,0 +1,5 @@
+map maps/map1.txt
+monkey 1 1
+bird 1 0
+fish 3 3
+frog 2 1
