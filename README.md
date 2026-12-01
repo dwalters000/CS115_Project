@@ -42,7 +42,7 @@ mingw32-make
 ## Running
 
 ```
-.\game.exe
+.\game.exe (Windows) or ./game.exe (Linux or Mac)
 ```
 
 The program asks for a level: type `1`, `2`, or `3`.
