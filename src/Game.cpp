@@ -1,10 +1,12 @@
 #include "Game.h"
+#include "Dijkstra.h"
 
 //names of the four characters, in index order
 static const char* names[4] = {"monkey", "bird", "fish", "frog"};
 
 //creates the four characters, each at cell (0, 0) until placeCharacters is called
-Game::Game(Map& m) : map(m), selected(-1) {
+Game::Game(Map& m) : map(m), selected(-1), hasTarget(false), targetRow(0), targetCol(0),
+                     pathPos(0), pathCost(0) {
     characters[0] = new Monkey(0, 0);
     characters[1] = new Bird(0, 0);
     characters[2] = new Fish(0, 0);
@@ -16,6 +18,16 @@ Game::~Game() {
     for (int i = 0; i < 4; i++) {
         delete characters[i];
     }
+}
+
+//forgets the target and the planned path
+void Game::clearPlan() {
+    hasTarget = false;
+    targetRow = 0;
+    targetCol = 0;
+    path.clear();
+    pathPos = 0;
+    pathCost = 0;
 }
 
 //places the four characters at the given cells; returns false and changes nothing if a cell is
@@ -49,6 +61,7 @@ bool Game::placeCharacters(const int startRows[4], const int startCols[4]) {
 bool Game::selectCharacterByName(const std::string& name) {
     for (int i = 0; i < 4; i++) {
         if (name == names[i]) {
+            clearPlan();
             selected = i;
             return true;
         }
@@ -60,6 +73,7 @@ bool Game::selectCharacterByName(const std::string& name) {
 bool Game::selectCharacterAt(int row, int col) {
     for (int i = 0; i < 4; i++) {
         if (characters[i]->getRow() == row && characters[i]->getCol() == col) {
+            clearPlan();
             selected = i;
             return true;
         }
@@ -70,4 +84,93 @@ bool Game::selectCharacterAt(int row, int col) {
 //returns the selected index (0 monkey, 1 bird, 2 fish, 3 frog), or -1 if none is selected
 int Game::getSelected() const {
     return selected;
+}
+
+//selects the target cell; returns false if no character is selected, the cell is off the map,
+//or the selected character cannot enter it
+bool Game::selectTarget(int row, int col) {
+    if (selected == -1) {
+        return false;
+    }
+    bool onMap = row >= 0 && row < map.getRows() && col >= 0 && col < map.getCols();
+    if (!onMap) {
+        return false;
+    }
+    if (!characters[selected]->canEnter(map.getTile(row, col))) {
+        return false;
+    }
+    clearPlan();
+    hasTarget = true;
+    targetRow = row;
+    targetCol = col;
+    return true;
+}
+
+//plans the shortest path from the selected character to the target; returns false if there is
+//no selection, no target, or no path
+bool Game::planPath() {
+    path.clear();
+    pathPos = 0;
+    pathCost = 0;
+    if (selected == -1 || !hasTarget) {
+        return false;
+    }
+
+    int cols = map.getCols();
+    int n = map.getRows() * cols;
+    Graph graph(n);
+    map.buildGraph(characters[selected]->getSymbol(), graph);
+
+    int source = characters[selected]->getRow() * cols + characters[selected]->getCol();
+    int destination = targetRow * cols + targetCol;
+    std::vector<int> distance(n, 0);
+    std::vector<int> predecessor(n, -1);
+    shortestPathOne(graph, source, destination, distance.data(), predecessor.data());
+    if (distance[destination] == INF) {
+        return false;
+    }
+
+    std::vector<int> cells(n, 0);
+    int length = buildPath(predecessor.data(), source, destination, cells.data());
+    if (length == 0) {
+        return false;
+    }
+    path.assign(cells.begin(), cells.begin() + length);
+    pathCost = distance[destination];
+    return true;
+}
+
+//moves the selected character one cell along the planned path; returns false if the path is
+//finished or the next cell holds another character
+bool Game::moveStep() {
+    if (selected == -1 || pathPos + 1 >= static_cast<int>(path.size())) {
+        return false;
+    }
+    int cols = map.getCols();
+    int next = path[pathPos + 1];
+    int nextRow = next / cols;
+    int nextCol = next % cols;
+    for (int i = 0; i < 4; i++) {
+        if (i != selected && characters[i]->getRow() == nextRow && characters[i]->getCol() == nextCol) {
+            return false;
+        }
+    }
+    characters[selected]->setPosition(nextRow, nextCol);
+    pathPos++;
+    return true;
+}
+
+//returns the number of cells in the planned path (0 if none)
+int Game::getPathLength() const {
+    return static_cast<int>(path.size());
+}
+
+//returns the vertex (row * cols + col) at index of the planned path
+int Game::getPathVertex(int index) const {
+    return path[index];
+}
+
+//returns the total cost of the planned path
+int Game::getPathCost() const {
+    return pathCost;
 }

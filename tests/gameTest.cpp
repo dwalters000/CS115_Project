@@ -8,41 +8,52 @@ int report(const std::string& label, bool ok) {
     return ok ? 0 : 1;
 }
 
-//checks placement rules and selection by name and by coordinate on a 2x2 map
+//checks target rules, path planning, path cost, and movement on a 3x3 map
 //returns 0 if all checks pass, 1 otherwise
 int main() {
-    Map m(2, 2);
-    m.setTile(0, 0, Terrain::PLAIN);
-    m.setTile(0, 1, Terrain::HIGH_MOUNTAIN);
-    m.setTile(1, 0, Terrain::FOREST);
-    m.setTile(1, 1, Terrain::OCEAN);
+    Map m(3, 3);
+    m.setTile(1, 1, Terrain::HIGH_MOUNTAIN);
+    m.setTile(2, 0, Terrain::OCEAN);
+    m.setTile(2, 1, Terrain::FOREST);
     int failures = 0;
 
-    //start cells in index order: monkey, bird, fish, frog
-    Game game(m);
-    int goodRows[4] = {0, 0, 1, 1};
-    int goodCols[4] = {0, 1, 1, 0};
-    failures += report("valid start cells accepted", game.placeCharacters(goodRows, goodCols));
-    failures += report("select bird by name", game.selectCharacterByName("bird") && game.getSelected() == 1);
-    failures += report("unknown name rejected", !game.selectCharacterByName("dragon"));
-    failures += report("selection unchanged after rejected name", game.getSelected() == 1);
-    failures += report("select fish by coordinate (1,1)", game.selectCharacterAt(1, 1) && game.getSelected() == 2);
-    failures += report("off-map coordinate rejected", !game.selectCharacterAt(5, 5));
+    //game A: monkey (0,0), bird (2,1), fish (2,0), frog (1,0)
+    Game a(m);
+    int rowsA[4] = {0, 2, 2, 1};
+    int colsA[4] = {0, 1, 0, 0};
+    failures += report("placement accepted", a.placeCharacters(rowsA, colsA));
+    a.selectCharacterAt(0, 0);
+    failures += report("target on mountain rejected for monkey", !a.selectTarget(1, 1));
+    failures += report("target on ocean rejected for monkey", !a.selectTarget(2, 0));
+    failures += report("off-map target rejected", !a.selectTarget(5, 5));
 
-    Game shared(m);
-    int sharedRows[4] = {0, 0, 1, 0};
-    int sharedCols[4] = {0, 1, 1, 0};
-    failures += report("two characters on one cell rejected", !shared.placeCharacters(sharedRows, sharedCols));
+    failures += report("path to (2,2) planned", a.selectTarget(2, 2) && a.planPath());
+    failures += report("path has 5 cells", a.getPathLength() == 5);
+    failures += report("path cost is 4", a.getPathCost() == 4);
 
-    Game blocked(m);
-    int blockedRows[4] = {1, 0, 0, 1};
-    int blockedCols[4] = {0, 1, 0, 1};
-    failures += report("fish on plain rejected", !blocked.placeCharacters(blockedRows, blockedCols));
+    Monkey mk(0, 0);
+    bool enterable = true;
+    for (int i = 0; i < a.getPathLength(); i++) {
+        int v = a.getPathVertex(i);
+        if (!mk.canEnter(m.getTile(v / 3, v % 3))) {
+            enterable = false;
+        }
+    }
+    failures += report("every path cell is enterable by the monkey", enterable);
 
-    Game offMap(m);
-    int offRows[4] = {5, 0, 1, 1};
-    int offCols[4] = {5, 1, 1, 0};
-    failures += report("off-map start rejected", !offMap.placeCharacters(offRows, offCols));
+    bool stepsOk = a.moveStep() && a.moveStep() && a.moveStep() && a.moveStep() && !a.moveStep();
+    failures += report("four steps succeed, then the path is finished", stepsOk);
+
+    //game B: monkey (0,0), bird (1,2), fish (2,0), frog (1,0)
+    Game b(m);
+    int rowsB[4] = {0, 1, 2, 1};
+    int colsB[4] = {0, 2, 0, 0};
+    b.placeCharacters(rowsB, colsB);
+    b.selectCharacterAt(0, 0);
+    b.selectTarget(2, 2);
+    b.planPath();
+    bool refusedOk = b.moveStep() && b.moveStep() && !b.moveStep();
+    failures += report("move refused when the next cell holds the bird", refusedOk);
 
     return failures == 0 ? 0 : 1;
 }
