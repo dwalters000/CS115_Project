@@ -54,7 +54,7 @@ The map prints with row 0 at the top and column 0 at the left. Type one command 
 - `select monkey`, `select bird`, `select fish`, or `select frog` selects a character by name.
 - `select <row> <col>` selects the character standing at that cell.
 - `target <row> <col>` sets the target and plans the shortest path for the selected character. The path is shown with `*` on each cell still ahead. Cells held by other characters are avoided, and a target that can't be reached is reported as an error.
-- Press Enter on an empty line, or type `step`, to move the selected character one cell along the path.
+- Press Space on Windows to step at once, or press Enter on an empty line (or type `step`) on any system.
 - `quit` exits the program.
 
 Enter is used instead of the space bar so the program works in any console.

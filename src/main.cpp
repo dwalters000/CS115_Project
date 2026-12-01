@@ -4,6 +4,42 @@
 #include "Game.h"
 #include "Level.h"
 #include "Map.h"
+#ifdef _WIN32
+#include <conio.h>
+
+//reads one command. On Windows, a space pressed on an empty line returns at once so it steps the
+//character; otherwise keys are echoed until Enter. Returns true (the Windows reader always has input).
+static bool readCommand(std::string& line) {
+    line.clear();
+    bool done = false;
+    while (!done) {
+        int key = _getch();
+        if (key == 0 || key == 0xE0) {
+            _getch(); //arrow and function keys send two codes; ignore both
+        } else if (key == ' ' && line.empty()) {
+            std::cout << "\n" << std::flush;
+            done = true;
+        } else if (key == '\r') {
+            std::cout << "\n" << std::flush;
+            done = true;
+        } else if (key == '\b') {
+            if (!line.empty()) {
+                line.erase(line.size() - 1);
+                std::cout << "\b \b" << std::flush;
+            }
+        } else {
+            line += static_cast<char>(key);
+            std::cout << static_cast<char>(key) << std::flush;
+        }
+    }
+    return true;
+}
+#else
+//reads one command up to Enter; returns false at end of input
+static bool readCommand(std::string& line) {
+    return static_cast<bool>(std::getline(std::cin, line));
+}
+#endif
 
 //asks which level to play; returns the level file name, or an empty string if the answer is not 1, 2, or 3
 static std::string askForLevel() {
@@ -17,7 +53,7 @@ static std::string askForLevel() {
 }
 
 //entry point: asks for a level, loads its map and start cells, and runs the command loop
-//an empty line (Enter) moves the selected character one step; "quit" exits
+//a space (Windows) or an empty line (Enter) moves the selected character one step; "quit" exits
 int main() {
     std::string levelFile = askForLevel();
     if (levelFile.empty()) {
@@ -49,7 +85,7 @@ int main() {
 
     std::string line;
     bool running = true;
-    while (running && std::getline(std::cin, line)) {
+    while (running && readCommand(line)) {
         if (line == "quit") {
             running = false;
         } else {
