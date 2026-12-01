@@ -8,17 +8,17 @@
 ## Contents
 
 - `include/` and `src/`
-  - `Terrain`: the five terrain types, their console symbols, and the move-cost table.
-  - `Map`: the terrain grid, loading from a text file, display, and graph building.
-  - `Character`: the base class and the Monkey, Bird, Fish, and Frog classes.
-  - `Graph`: a weighted directed graph stored as an adjacency matrix.
-  - `PriorityQueue`: a min-heap of vertices keyed by distance.
-  - `Dijkstra`: shortest paths from one source, plus path reconstruction.
-  - `FloydWarshall`: all-pairs shortest paths, used to check Dijkstra's results.
-  - `Game`: character placement, selection, target choice, path planning, and movement.
-  - `Console`: command handling and drawing the map.
-  - `Level`: loading level files.
-  - `main.cpp`: the entry point. It asks for a level and runs the command loop.
+- `Terrain`: the five terrain types, their console symbols, and the move-cost table.
+- `Map`: the terrain grid, loading from a text file, display, and graph building.
+- `Character`: the base class and the Monkey, Bird, Fish, and Frog classes.
+- `Graph`: a weighted directed graph stored as an adjacency matrix.
+- `PriorityQueue`: a min-heap of vertices keyed by distance.
+- `Dijkstra`: shortest paths from one source, plus path reconstruction.
+- `FloydWarshall`: all-pairs shortest paths, used to check Dijkstra's results.
+- `Game`: character placement, selection, target choice, path planning, and movement.
+- `Console`: command handling and drawing the map.
+- `Level`: loading level files.
+- `main.cpp`: the entry point. It asks for a level and runs the command loop.
 - `maps/`: three terrain files (`map1.txt`, `map2.txt`, `map3.txt`).
 - `levels/`: three level files (`level1.txt`, `level2.txt`, `level3.txt`). Each one names a map and places the four characters.
 - `tests/`: test programs for each part (see Tests below).
